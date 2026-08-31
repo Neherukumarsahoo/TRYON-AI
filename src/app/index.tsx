@@ -1,98 +1,234 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useEffect, useRef } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  Image,
+  Animated,
+  StatusBar,
+  Dimensions,
+  SafeAreaView,
+} from 'react-native';
+import { useRouter } from 'expo-router';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+const { width, height } = Dimensions.get('window');
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function SplashScreen() {
+  const router = useRouter();
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(0.92)).current;
+  
+  // Loading dots pulse animations
+  const dot1Anim = useRef(new Animated.Value(0.3)).current;
+  const dot2Anim = useRef(new Animated.Value(0.3)).current;
+  const dot3Anim = useRef(new Animated.Value(0.3)).current;
+
+  useEffect(() => {
+    // Fade in content
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 1000,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 8,
+        tension: 40,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    // Pulse animation for loading dots
+    const createPulse = (anim: Animated.Value, delay: number) => {
+      return Animated.loop(
+        Animated.sequence([
+          Animated.delay(delay),
+          Animated.timing(anim, {
+            toValue: 1,
+            duration: 600,
+            useNativeDriver: true,
+          }),
+          Animated.timing(anim, {
+            toValue: 0.3,
+            duration: 600,
+            useNativeDriver: true,
+          }),
+        ])
+      );
+    };
+
+    const pulse1 = createPulse(dot1Anim, 0);
+    const pulse2 = createPulse(dot2Anim, 200);
+    const pulse3 = createPulse(dot3Anim, 400);
+
+    pulse1.start();
+    pulse2.start();
+    pulse3.start();
+
+    // Timeout to navigate to onboarding
+    const timer = setTimeout(() => {
+      router.replace('/onboarding');
+    }, 3000);
+
+    return () => {
+      clearTimeout(timer);
+      pulse1.stop();
+      pulse2.stop();
+      pulse3.stop();
+    };
+  }, []);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#0a0a12" />
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      {/* Ambient Radial Underglows */}
+      <View style={styles.topGlow} />
+      <View style={styles.centerGlow} />
+      <View style={styles.bottomGlow} />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      {/* Main Content Area */}
+      <View style={styles.mainContent}>
+        <Animated.View
+          style={[
+            styles.animatedContainer,
+            {
+              opacity: fadeAnim,
+              transform: [{ scale: scaleAnim }],
+            },
+          ]}
+        >
+          {/* Logo Container with Neon Glow */}
+          <View style={styles.logoWrapper}>
+            <View style={styles.logoUnderglow} />
+            <Image
+              source={require('@/assets/images/logo.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+          </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+          {/* Typography */}
+          <View style={styles.textWrapper}>
+            <Text style={styles.headline}>
+              TRYON <Text style={styles.primaryText}>AI</Text>
+            </Text>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+            <Text style={styles.subtitle}>
+              YOUR VIRTUAL DRESSING ROOM
+            </Text>
+          </View>
+        </Animated.View>
+      </View>
+
+      {/* Bottom Loading Dots */}
+      <Animated.View style={[styles.loadingContainer, { opacity: fadeAnim }]}>
+        <Animated.View style={[styles.dot, { opacity: dot1Anim, transform: [{ scale: dot1Anim }] }]} />
+        <Animated.View style={[styles.dot, { opacity: dot2Anim, transform: [{ scale: dot2Anim }] }]} />
+        <Animated.View style={[styles.dot, { opacity: dot3Anim, transform: [{ scale: dot3Anim }] }]} />
+      </Animated.View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
+    backgroundColor: '#0a0a12',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    position: 'relative',
+    overflow: 'hidden',
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
+  topGlow: {
+    position: 'absolute',
+    top: -100,
+    left: width * 0.2,
+    width: 250,
+    height: 250,
+    borderRadius: 125,
+    backgroundColor: 'rgba(255, 45, 120, 0.08)',
+  },
+  centerGlow: {
+    position: 'absolute',
+    top: height * 0.3,
+    left: width * 0.1,
+    width: 320,
+    height: 320,
+    borderRadius: 160,
+    backgroundColor: 'rgba(255, 45, 120, 0.14)',
+  },
+  bottomGlow: {
+    position: 'absolute',
+    bottom: -80,
+    right: -50,
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: 'rgba(0, 255, 204, 0.06)',
+  },
+  mainContent: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
   },
-  title: {
+  animatedContainer: {
+    alignItems: 'center',
+  },
+  logoWrapper: {
+    width: 220,
+    height: 220,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+    marginBottom: 32,
+  },
+  logoUnderglow: {
+    position: 'absolute',
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: '#ff2d78',
+    opacity: 0.3,
+  },
+  logoImage: {
+    width: '100%',
+    height: '100%',
+  },
+  textWrapper: {
+    alignItems: 'center',
+  },
+  headline: {
+    fontSize: 48,
+    fontWeight: '900',
+    color: '#e8e0f0',
+    letterSpacing: -1,
+    marginBottom: 10,
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
+  primaryText: {
+    color: '#ff2d78',
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  subtitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#00ffcc',
+    letterSpacing: 4,
+    opacity: 0.9,
+    textAlign: 'center',
+  },
+  loadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingBottom: 48,
+  },
+  dot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#ff2d78',
   },
 });
