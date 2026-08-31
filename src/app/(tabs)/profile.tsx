@@ -29,9 +29,11 @@ import {
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const routerAny = router as any;
 
   const handleAction = (title: string) => {
-    Alert.alert(title, `Navigating to ${title}...`);
+    const routes: Record<string, string> = { 'Edit Profile': '/edit-profile', Notifications: '/notifications', Appearance: '/settings', 'Privacy & Data': '/settings', 'Clear History': '/settings' };
+    if (routes[title]) router.push(routes[title] as any); else Alert.alert(title, 'This account action is available in the connected account service.');
   };
 
   return (
@@ -40,7 +42,7 @@ export default function ProfileScreen() {
 
       {/* Top Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.headerBtn} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.headerBtn} activeOpacity={0.7} onPress={() => routerAny.push('/settings')}>
           <Menu size={22} color="#a098b0" />
         </TouchableOpacity>
 
@@ -65,7 +67,7 @@ export default function ProfileScreen() {
               }}
               style={styles.avatarImage}
             />
-            <TouchableOpacity style={styles.editFab} activeOpacity={0.8}>
+            <TouchableOpacity style={styles.editFab} activeOpacity={0.8} onPress={() => routerAny.push('/edit-profile')}>
               <Edit2 size={12} color="#ff2d78" />
             </TouchableOpacity>
           </View>

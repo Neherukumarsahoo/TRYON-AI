@@ -101,7 +101,7 @@ export default function HomeScreen() {
               <TouchableOpacity
                 key={item.id}
                 style={styles.categoryCard}
-                onPress={handleTryOnPress}
+                onPress={() => router.push('/outfits' as any)}
                 activeOpacity={0.8}
               >
                 <View style={styles.categoryIconCircle}>
@@ -115,7 +115,7 @@ export default function HomeScreen() {
           {/* Recent Looks */}
           <View style={styles.sectionHeaderBetween}>
             <Text style={styles.sectionTitle}>Recent Looks</Text>
-            <TouchableOpacity activeOpacity={0.7}>
+            <TouchableOpacity activeOpacity={0.7} onPress={() => router.push('/(tabs)/mylooks')}>
               <Text style={styles.viewAllText}>View All →</Text>
             </TouchableOpacity>
           </View>

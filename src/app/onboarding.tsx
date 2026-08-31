@@ -21,7 +21,7 @@ export default function OnboardingScreen() {
 
   const handleNext = () => {
     // Navigate to main home tabs
-    router.replace('/(tabs)');
+    router.replace('/auth' as any);
   };
 
   return (

@@ -35,7 +35,7 @@ export default function ReviewScreen() {
   const handleGenerateLook = () => {
     // Navigate to Step 3 result rendering page
     router.push({
-      pathname: '/result',
+      pathname: '/processing' as any,
       params: { userPhoto, garmentImage, garmentTitle },
     });
   };

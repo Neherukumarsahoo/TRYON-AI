@@ -12,10 +12,12 @@ import {
   Dimensions,
 } from 'react-native';
 import { SlidersHorizontal, Sparkles, Download } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 
 const { width } = Dimensions.get('window');
 
 export default function MyLooksScreen() {
+  const router = useRouter();
   const savedLooks = [
     {
       id: 'look-1',
@@ -86,7 +88,7 @@ export default function MyLooksScreen() {
         {/* 2-Column Grid */}
         <View style={styles.grid}>
           {savedLooks.map((item) => (
-            <View key={item.id} style={styles.card}>
+            <TouchableOpacity key={item.id} style={styles.card} onPress={() => router.push({ pathname: '/look-detail' as any, params: { image: item.image, title: item.title } })} activeOpacity={0.85}>
               {/* Image Container */}
               <View style={styles.imageWrapper}>
                 <Image source={{ uri: item.image }} style={styles.cardImage} resizeMode="cover" />
@@ -109,7 +111,7 @@ export default function MyLooksScreen() {
                   <Download size={18} color="#00ffcc" />
                 </TouchableOpacity>
               </View>
-            </View>
+            </TouchableOpacity>
           ))}
         </View>
       </ScrollView>
